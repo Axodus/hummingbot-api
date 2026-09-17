@@ -245,7 +245,8 @@ class AccountTradingInterface:
         amount: Decimal,
         order_type: OrderType,
         price: Decimal = Decimal("NaN"),
-        position_action: PositionAction = PositionAction.NIL
+        position_action: PositionAction = PositionAction.NIL,
+        client_order_id: Optional[str] = None
     ) -> str:
         """
         Place a buy order.
@@ -270,7 +271,8 @@ class AccountTradingInterface:
             amount=amount,
             order_type=order_type,
             price=price,
-            position_action=position_action
+            position_action=position_action,
+            client_order_id=client_order_id
         )
 
     def sell(
@@ -280,7 +282,8 @@ class AccountTradingInterface:
         amount: Decimal,
         order_type: OrderType,
         price: Decimal = Decimal("NaN"),
-        position_action: PositionAction = PositionAction.NIL
+        position_action: PositionAction = PositionAction.NIL,
+        client_order_id: Optional[str] = None
     ) -> str:
         """
         Place a sell order.
@@ -305,7 +308,8 @@ class AccountTradingInterface:
             amount=amount,
             order_type=order_type,
             price=price,
-            position_action=position_action
+            position_action=position_action,
+            client_order_id=client_order_id
         )
 
     def cancel(

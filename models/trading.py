@@ -18,6 +18,22 @@ class TradeRequest(BaseModel):
     order_type: Literal["LIMIT", "MARKET", "LIMIT_MAKER"] = Field(default="LIMIT", description="Type of order")
     price: Optional[Decimal] = Field(default=None, description="Price for limit orders")
     position_action: Literal["OPEN", "CLOSE"] = Field(default="OPEN", description="Position action for perpetual contracts (OPEN/CLOSE)")
+    client_order_id: Optional[str] = Field(default=None, description="Optional caller-controlled client order ID. If omitted, Hummingbot generates one.")
+
+    @field_validator("client_order_id")
+    @classmethod
+    def validate_client_order_id(cls, v):
+        if v is None:
+            return v
+        v_str = str(v).strip()
+        if len(v_str) == 0:
+            raise ValueError("client_order_id cannot be empty or only whitespace")
+        if len(v_str) > 32:
+            raise ValueError("client_order_id must be 32 characters or fewer")
+        import re
+        if not re.match(r"^[a-zA-Z0-9_\-.]+$", v_str):
+            raise ValueError("client_order_id must contain only alphanumeric characters, dashes, underscores, and dots")
+        return v_str
 
     @field_validator('trade_type')
     @classmethod

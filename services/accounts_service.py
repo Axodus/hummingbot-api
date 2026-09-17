@@ -873,7 +873,8 @@ class AccountsService:
 
     async def place_trade(self, account_name: str, connector_name: str, trading_pair: str,
                          trade_type: TradeType, amount: Decimal, order_type: OrderType = OrderType.LIMIT,
-                         price: Optional[Decimal] = None, position_action: PositionAction = PositionAction.OPEN) -> str:
+                         price: Optional[Decimal] = None, position_action: PositionAction = PositionAction.OPEN,
+                         client_order_id: Optional[str] = None) -> str:
         """
         Place a trade using the specified account and connector.
 
@@ -969,7 +970,8 @@ class AccountsService:
                     amount=quantized_amount,
                     order_type=order_type,
                     price=price or Decimal("1"),
-                    position_action=position_action
+                    position_action=position_action,
+                    client_order_id=client_order_id
                 )
             else:
                 order_id = connector.sell(
@@ -977,7 +979,8 @@ class AccountsService:
                     amount=quantized_amount,
                     order_type=order_type,
                     price=price or Decimal("1"),
-                    position_action=position_action
+                    position_action=position_action,
+                    client_order_id=client_order_id
                 )
 
             logger.info(f"Placed {trade_type} order for {amount} {trading_pair} on {connector_name} (Account: {account_name}). Order ID: {order_id}")

@@ -64,6 +64,7 @@ async def place_trade(
             order_type=order_type_enum,
             price=trade_request.price,
             position_action=position_action_enum,
+            client_order_id=trade_request.client_order_id,
         )
 
         return TradeResponse(
