@@ -427,10 +427,23 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
         f"Validation error on {request.method} {request.url.path}: {'; '.join(error_messages)}"
     )
 
+    # Pydantic 2 may include exception objects in ``ctx``. Normalize those
+    # values before passing the payload to Starlette's JSONResponse.
+    validation_errors = []
+    for error in exc.errors():
+        normalized_error = dict(error)
+        context = normalized_error.get("ctx")
+        if isinstance(context, dict):
+            normalized_error["ctx"] = {
+                key: str(value) if isinstance(value, BaseException) else value
+                for key, value in context.items()
+            }
+        validation_errors.append(normalized_error)
+
     # Return standard FastAPI validation error response
     return JSONResponse(
         status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-        content={"detail": exc.errors()},
+        content={"detail": validation_errors},
     )
 
 logfire.configure(send_to_logfire="if-token-present", environment=settings.app.logfire_environment,
